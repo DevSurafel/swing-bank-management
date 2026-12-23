@@ -149,15 +149,15 @@ These screenshots are from the first version of the project.
 
 **Login**
 
-![Login](https://github.com/DevSurafel/BMS/assets/119774330/b2b5396b-960c-4eb2-b710-9d4f1ea83e64)
+![Login](https://github.com/DevSurafel/swing-bank-management/assets/119774330/b2b5396b-960c-4eb2-b710-9d4f1ea83e64)
 
 **Sign up**
 
-![Sign up](https://github.com/DevSurafel/BMS/assets/119774330/2bad5b3d-fddd-4b65-8646-e05b25d1abb1)
+![Sign up](https://github.com/DevSurafel/swing-bank-management/assets/119774330/2bad5b3d-fddd-4b65-8646-e05b25d1abb1)
 
 **Dashboard**
 
-![Dashboard](https://github.com/DevSurafel/BMS/assets/119774330/4a6cf7a8-4c77-492c-840a-4830714def47)
+![Dashboard](https://github.com/DevSurafel/swing-bank-management/assets/119774330/4a6cf7a8-4c77-492c-840a-4830714def47)
 
 ## Roadmap
 
