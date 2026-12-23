@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root
+          MYSQL_DATABASE: bms
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-root"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Load schema into MySQL
+        run: mysql -h 127.0.0.1 -u root -pci-root bms < src/main/resources/db/schema.sql
+      - name: Build, unit tests (H2) and MySQL integration test
+        env:
+          BMS_IT_DB_URL: jdbc:mysql://127.0.0.1:3306/bms
+          BMS_IT_DB_USER: root
+          BMS_IT_DB_PASSWORD: ci-root
+        run: mvn -B verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bank-management-system-jar
+          path: target/bank-management-system-*.jar
