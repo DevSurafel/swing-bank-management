@@ -1,25 +1,23 @@
-package BMS;
+package bms.ui;
 
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
-import java.util.*;
+import java.util.StringJoiner;
+import bms.core.Models.IssuedCard;
 
 public class Signup3 extends JFrame implements ActionListener{
     
     JLabel l1,l2,l3,l4,l5,l6,l7,l8,l9,l10,l11,l12;
     JRadioButton r1,r2,r3,r4;
     JButton b1,b2;
-    JCheckBox c1,c2,c3,c4,c5,c6,c7;
+    JCheckBox c1,c2,c3,c4,c5,c6;
     String formno;
     Signup3(String formno){
         this.formno = formno;
         setTitle("NEW ACCOUNT APPLICATION FORM - PAGE 3");
     
-         ImageIcon i1 = new ImageIcon("logo.jpg");
-        Image i2 = i1.getImage().getScaledInstance(100, 100, Image.SCALE_DEFAULT);
-        ImageIcon i3 = new ImageIcon(i2);
-        JLabel l14 = new JLabel(i3);
+         JLabel l14 = new JLabel(Ui.icon("logo.jpg", 100, 100));
         l14.setBounds(150, 0, 100, 100);
         add(l14);
         
@@ -32,7 +30,7 @@ public class Signup3 extends JFrame implements ActionListener{
         l3 = new JLabel("Card Number:");
         l3.setFont(new Font("Raleway", Font.BOLD, 18));
         
-        l4 = new JLabel("XXXX-XXXX-XXXX-4184");
+        l4 = new JLabel("XXXX-XXXX-XXXX-XXXX");
         l4.setFont(new Font("Raleway", Font.BOLD, 18));
         
         l5 = new JLabel("(Your 16-digit Card number)");
@@ -110,18 +108,18 @@ public class Signup3 extends JFrame implements ActionListener{
         r4.setFont(new Font("Raleway", Font.BOLD, 16));
         r4.setBackground(Color.WHITE);
         
-        ButtonGroup groupgender = new ButtonGroup();
-        groupgender.add(r1);
-        groupgender.add(r2);
-        groupgender.add(r3);
-        groupgender.add(r4);
+        ButtonGroup groupaccount = new ButtonGroup();
+        groupaccount.add(r1);
+        groupaccount.add(r2);
+        groupaccount.add(r3);
+        groupaccount.add(r4);
         
         setLayout(null);
         
         l11.setBounds(700,10,70,30);
         add(l11);
         
-        l12.setBounds(770,10,40,30);
+        l12.setBounds(770,10,80,30);
         add(l12);
         
         l1.setBounds(280,40,400,40);
@@ -196,7 +194,7 @@ public class Signup3 extends JFrame implements ActionListener{
         getContentPane().setBackground(Color.WHITE);
 
         setSize(850, 850);
-        setLocation(500, 120);
+        setLocationRelativeTo(null);
         setVisible(true);
 
         b1.addActionListener(this);
@@ -204,73 +202,40 @@ public class Signup3 extends JFrame implements ActionListener{
     }
     
     public void actionPerformed(ActionEvent ae){
+        if (ae.getSource() == b2) {
+            setVisible(false);
+            new Login().setVisible(true);
+            return;
+        }
         String atype = null;
-        if(r1.isSelected()){ 
+        if(r1.isSelected()){
             atype = "Saving Account";
-        }
-        else if(r2.isSelected()){ 
+        }else if(r2.isSelected()){
             atype = "Fixed Deposit Account";
-        }
-        else if(r3.isSelected()){ 
+        }else if(r3.isSelected()){
             atype = "Current Account";
-        }else if(r4.isSelected()){ 
+        }else if(r4.isSelected()){
             atype = "Recurring Deposit Account";
         }
-     
-        Random ran = new Random();
-        long first7 = (ran.nextLong() % 90000000L) + 5040936000000000L;
-        String cardno = "" + Math.abs(first7);
-        
-        long first3 = (ran.nextLong() % 9000L) + 1000L;
-        String pin = "" + Math.abs(first3);
-        
-        String facility = "";
-        if(c1.isSelected()){ 
-            facility = facility + " ATM Card";
-        }
-        if(c2.isSelected()){ 
-            facility = facility + " Internet Banking";
-        }
-        if(c3.isSelected()){ 
-            facility = facility + " Mobile Banking";
-        }
-        if(c4.isSelected()){ 
-            facility = facility + " EMAIL Alerts";
-        }
-        if(c5.isSelected()){ 
-            facility = facility + " Cheque Book";
-        }
-        if(c6.isSelected()){ 
-            facility = facility + " E-Statement";
-        }
-        
-      try {
-            if (ae.getSource() == b1) {
 
-                if (atype == null || atype.isEmpty()) {
-                    JOptionPane.showMessageDialog(null, "Select an Account Type");
-                } else {
-                    Conn c1 = new Conn();
-                    String q1 = "insert into signup3 (formno, atype, cardno, pin, facility) values('"+formno+"','"+atype+"','"+cardno+"','"+pin+"','"+facility+"')";
-                    String q2 = "insert into login values('" + cardno + "','" + pin + "')";
-                    c1.s.executeUpdate(q1);
-                    c1.s.executeUpdate(q2);
-                    JOptionPane.showMessageDialog(null, "Card Number: " + cardno + "\n Pin:" + pin);
-
-                    new Deposit(pin).setVisible(true);
-                    setVisible(false);
-                }
-
-            } else if (ae.getSource() == b2) {
-                System.exit(0);
+        StringJoiner facility = new StringJoiner(", ");
+        for (JCheckBox box : new JCheckBox[]{c1, c2, c3, c4, c5, c6}) {
+            if (box.isSelected()) {
+                facility.add(box.getText());
             }
-            
-       } catch (Exception ex) {
-            ex.printStackTrace();
         }
-    }
 
-    public static void main(String[] args) {
-        new Signup3("").setVisible(true);
+        try {
+            IssuedCard card = Ui.service().openAccount(formno, atype, facility.toString());
+            JOptionPane.showMessageDialog(this,
+                    "Account created.\n\nCard Number: " + card.cardNumber() + "\nPIN: " + card.pin()
+                            + "\n\nPlease note these down. The PIN is stored only as a secure hash"
+                            + " and cannot be shown again.",
+                    "Welcome", JOptionPane.INFORMATION_MESSAGE);
+            new Deposit(card.cardNumber()).setVisible(true);
+            setVisible(false);
+        } catch (Exception ex) {
+            Ui.error(this, ex);
+        }
     }
 }

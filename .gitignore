@@ -1,0 +1,21 @@
+# Build output
+target/
+build/
+dist/
+*.class
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS files
+.idea/
+*.iml
+.vscode/
+nbproject/private/
+.DS_Store
+
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
