@@ -1,4 +1,4 @@
-# Bank Management System
+# Swing Bank Management
 
 A Java Swing ATM and bank account desktop app backed by MySQL: open an account through a three-page application form, log in with a card number and PIN, deposit, withdraw, check your balance, view a mini statement and change your PIN.
 
